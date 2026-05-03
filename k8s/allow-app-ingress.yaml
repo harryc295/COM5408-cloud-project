@@ -1,0 +1,18 @@
+# lets external traffic reach app pods via nodeport 
+# this over writes the default-deny-all rule / policy for app pods
+# Harry Corcoran Module: COM5408
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-app-ingress
+ 
+ 
+spec:
+  podSelector:
+    matchLabels:
+      app: acme-app      # matches pod label agaijn 
+  ingress:
+  - {}                   # a empty from rule that allows ingres traffic from any source to the set ports needed for nodeport traffic
+  policyTypes:
+  - Ingress

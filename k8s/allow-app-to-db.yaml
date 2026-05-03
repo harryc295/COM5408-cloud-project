@@ -1,0 +1,22 @@
+# lets acme-app pods to send traffic to the db pods via port 5432
+# makes segemented network policy that only allows app pods to talk to db pods and causesnetwork isolation elsewhere
+# Harry Corcoran Module: COM5408
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-app-to-db
+spec:
+  podSelector:
+    matchLabels:
+      app: acme-db         # database pods with this label will be allowed   
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: acme-app    # only allow traffic from pods with this label
+    ports:
+    - port: 5432
+      protocol: TCP
+  policyTypes:
+  - Ingress

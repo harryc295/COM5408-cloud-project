@@ -1,0 +1,17 @@
+# sets role to the ServiceAccount with set permissons 
+# Harry Corcoran Module: COM5408
+#  set permissions that give very minimal acess only whats needed again for security
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: acme-app-role-binding
+  namespace: default
+subjects:
+- kind: ServiceAccount
+  name: acme-app-sa
+  namespace: default
+roleRef:
+  kind: Role
+  name: acme-app-role
+  apiGroup: rbac.authorization.k8s.io

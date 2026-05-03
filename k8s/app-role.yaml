@@ -1,0 +1,14 @@
+# gives a tight role that limits the app again to only what it needs
+# Harry Corcoran Module: COM5408
+# only lets the pod and services to read not to update create or delete for security 
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: acme-app-role
+  namespace: default
+rules:
+- apiGroups: [""]
+  resources: ["pods", "services"]
+  verbs: ["get", "list", "watch"]
+# doesnt grant any extra permissions or other secrets etc just what it needs no other resources for security 

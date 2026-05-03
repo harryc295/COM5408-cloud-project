@@ -1,0 +1,13 @@
+# default blocks all policy as zero trust model in this case 
+# blocks all traffic unless set otherwise by another policy 
+# Harry Corcoran Module: COM5408
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+spec:
+  podSelector: {}          # sets to all pods in namespace 
+  policyTypes:
+  - Ingress
+  # with no rules defined all traffic just gets denied by default
