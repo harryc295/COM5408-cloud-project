@@ -1,0 +1,22 @@
+# Kubernetes service for the app that gives cluster acess and extenal access for app to communicate  
+# Harry Corcoran Module: COM5408
+# gives a stable virtual ip and a port to push traffic through to the apps ports
+
+apiVersion: v1               #  api group used for defining kubernetes service resources 
+kind: Service                # resource type to make a stable network  
+
+metadata:
+  name: acme-app-service     # name of the service that i can use elsewhere 
+  labels:
+    app: acme-app            # just a label so i can find it and use it elsewhere 
+
+spec:
+  selector:
+    app: acme-app            # which pods this service routes traffic to ( will match pod labels or else wont work)
+  
+  ports:
+  - port: 8080               # post that services listen on and takes in traffic on  and must match container port in the deployment 
+    targetPort: 8080         # port which the app is running in the container where it will listen for traffic
+    nodePort: 30080          # port exposed can be anything between 30000-32767, but nodeport is optional as kubernets can automatically do it 
+  
+  type: NodePort             # gives a stable ip and port to access the app from outside the cluster

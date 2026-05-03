@@ -1,0 +1,79 @@
+# docker-compose.yml for docker build 
+# Harry Corcoran for Module: COM5408
+# to split 3  areas locally web/backend and database and its set up to be like a isolated network with health checks and persistance added in with a additonal enviroment based config
+
+services:
+  # main app node.js and express
+  app:
+    build:
+      context: .                    # use the current directory for the build 
+      dockerfile: Dockerfile        # name the docker file specifically 
+      target: production            # build from production stage 
+    container_name: docker-name     # set container name so its easier to debug / check logs 
+    ports:
+      - "8080:8080"                 # set the host to 8080 port as its the same as the container 
+    environment:
+      # set a custom var for enviroment runtime 
+      # added this for future scaleable uses such as adding api keys etc 
+      - APP_ENV=development_area
+    depends_on:
+      db:
+        condition: service_healthy  # check the db before starting up to make sure its working 
+    networks:
+      - network-docker              # connect the docker to a private network 
+    restart: unless-stopped         # auto restarts unless stopped explicitly
+    
+    # limits on resources so it doesnt consume all the hosts resources which is needed for cloud deployments 
+    deploy:                         # deploy is ignored but its good when using swarm mode just wanted to include this to show production resource management that ive worked with before
+      resources:
+        limits:
+          cpus: '0.5'               # allows a max of 50% of a cpu core 
+          memory: 256M              # allows a max of 256 mb ram
+        reservations:
+          cpus: '0.1'               # sets minimum as 10% of a cpu core
+          memory: 128M              # sets minimum as 128 mb ram 
+    
+    # logs rotate to avoid host disk being filled from lots of verbose logs  
+    logging:
+      driver: "json-file"           # default docker log driver 
+      options:
+        max-size: "10m"             # when log hits 10 mb it rotates  
+        max-file: "3"               # keep a max of 3 logs that have been rotated
+
+ 
+  # postgreSQL database (persistent storage)
+  db:
+    image: postgres:17-alpine          # using version 17 as latest and to avoid problems later down the line (it kept breaking)
+    container_name: database        # just a simple name 
+    environment:
+      - POSTGRES_USER=acme          # database root user name 
+      - POSTGRES_PASSWORD=acmepass
+      - POSTGRES_DB=acmedb          # default db made on initalisation 
+    ports:
+      - "5432:5432"                 # pushes postgres port to make debugging easier for the host 
+    volumes:
+      # used a named volume to keep database data across all container resets etc 
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      # pg_isready is built in for probing 
+      test: ["CMD-SHELL", "pg_isready -U acme -d acmedb"]
+      interval: 10s                 # check every 10 secconds 
+      timeout: 5s                   # wait 5 secconds for responces 
+      retries: 5                    # after 5 fails then flag a problem
+    networks:
+      - network-docker
+    restart: unless-stopped
+
+
+# persistance using a volume that i named 
+
+volumes:
+  postgres_data:
+    name: harryc-app                # easy volume name for finding 
+
+
+# bridge network to isolate from the host system / containerise it 
+
+networks:
+  network-docker:
+    name: network-docker            # set names to avoid dockers auto naming 

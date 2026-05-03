@@ -1,0 +1,19 @@
+# PersistentVolumeClaim used to give storage to the PostgreSQL database   
+# Harry Corcoran Module: COM5408
+# makes sure the database stays persistant even when pods are made or deleted or moved so data is kept and not lost    
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+
+metadata:
+  name: postgres-pvc       # name that db-deployment will use for its persistant storage   
+  labels:
+    app: acme-db           # label used for this nothing special
+
+spec:
+  accessModes:
+    - ReadWriteOnce        # uses single node read and write so it can keep data safe for the database and no corruption 
+  resources:
+    requests:
+      storage: 1Gi         # asks for 1 gigabyte of persistent storage can be more or less dependant on scale and needs of the company / database e.g. OpEX 
+  # leaves the storageClassName not define so it will automatically go to default storage class but in actual application id likely specify it to make sure it uses right storage e.g. ssd for performance etc.

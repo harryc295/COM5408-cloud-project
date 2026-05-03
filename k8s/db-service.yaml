@@ -1,0 +1,19 @@
+# internal service that communicates with the app and other workloads in the cluster but not outside it for security
+# Harry Corcoran Module: COM5408
+# restricts access to the database to only pods in cluster not outside
+
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: acme-db-service
+  labels:
+    app: acme-db
+
+spec:
+  selector:
+    app: acme-db            # matches label used before in deployment so can route traffic to the right places needed
+  ports:
+  - port: 5432
+    targetPort: 5432
+  type: ClusterIP           # only can be communicated with in cluster

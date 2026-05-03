@@ -1,0 +1,48 @@
+# kubernetes build for PostgreSQL database
+# Harry Corcoran Module: COM5408
+# a single postgresql instance with a persistent volume 
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: acme-db
+  labels:
+    app: acme-db
+
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: acme-db
+  template:
+    metadata:
+      labels:
+        app: acme-db
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:17-alpine
+        ports:
+        - containerPort: 5432
+        env:
+        - name: POSTGRES_USER
+          value: "acme"
+        - name: POSTGRES_PASSWORD
+          value: "acmepass"
+        - name: POSTGRES_DB
+          value: "acmedb"
+        volumeMounts:
+        - name: postgres-storage
+          mountPath: /var/lib/postgresql/data
+        resources:
+          limits:
+            cpu: "500m"
+            memory: "256Mi"
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+      volumes:
+      - name: postgres-storage
+        persistentVolumeClaim:
+          claimName: postgres-pvc

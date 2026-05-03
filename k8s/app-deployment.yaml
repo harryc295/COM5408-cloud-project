@@ -1,0 +1,44 @@
+# kubernets config for the acme app node.js and express backend 
+# Harry Corcoran Module: COM5408
+# to specifically target the state of pods and the parameters around it e.g. replica , resources and stategy and container image and enviroment variables and ports etc 
+
+apiVersion: apps/v1        # kubernets api version / a stable version for deployments its commonly used for productions
+kind: Deployment           # responsible for managing replicasets and updates that cause zero downtime
+
+metadata:
+  name: acme-app           # just the name of the application deployment
+  labels:
+    app: acme-app          # label that is given to the deployment and also matches the pod selector 
+
+spec:
+  replicas: 2              #how many pods we can run for deployment can be changed for scaling up and down as needed e.g. OpEX 
+  
+  selector:
+    matchLabels:
+      app: acme-app        # specifices the label that is used to link pods for deployment and updates ,this has to match labels in `template.metadata.labels`
+                        
+  
+  template:                # pod template how each should look etc
+    metadata:
+      labels:
+        app: acme-app      # pod label that must match the deployment sector for updates and manageing the pods 
+    spec:
+      containers:
+      - name: app          # just container name within the pod
+        image: acme-app:latest   # docker image refrence for the container thats built within minikube   
+        imagePullPolicy: Never   # stops kubernets doesnt pull the image from a registry instead uses minikube locally 
+        
+        ports:
+        - containerPort: 8080    # port it listens to that matches the docker cotainer port for app 
+        
+        env:               # enviroment varibles injected into container at runtime and can be used for more scaleability 
+        - name: APP_ENV
+          value: "kubernetes"    # tells the application that it is running in kubernets 
+        
+        resources:         # set resource limits and can be changed upon need / scaleability (OpEx)
+          limits:          # container cannot use higher than this as its limited
+            cpu: "500m"    # max 0.5 cpu cores so doesnt starve other containers 
+            memory: "256Mi"       # max 256 mb ram so it doesnt starve other containers
+          requests:        # set minimum resources so it can be scheduled on a node that has this useable 
+            cpu: "100m"    # resveres 0.1 cpu cores so it can be scheduled if 0.1 is free
+            memory: "128Mi"       # resveres 128 mb ram so it can be scheduled if 128 mb is free
