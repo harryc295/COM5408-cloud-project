@@ -23,6 +23,7 @@ spec:
       labels:
         app: acme-app      # pod label that must match the deployment sector for updates and manageing the pods 
     spec:
+      serviceAccountName: acme-app-sa   # runs the app with this specific ServiceAccount to give it specific permissions in this case as low as possible for security
       containers:
       - name: app          # just container name within the pod
         image: acme-app:latest   # docker image refrence for the container thats built within minikube   
