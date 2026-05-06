@@ -115,11 +115,3 @@ The biggest challenges were the PostgreSQL 18+ directory changes and the Prometh
 2.  **Raw Data Verification:** When Grafana fails, check the raw data in Prometheus first.
 
 The final architecture is scalable, resilient, and follows the "Zero Trust" security model. By utilizing resource limits, replicas, and serverless components, the system is optimized for the ACME business case.
-
-### Referenced Screenshots (See Appendix)
-* `actual data prometheus.png`
-* `faas works.png`
-* `open faas.png`
-* `promethusquery.png`
-* `dashboard 1 & 2.png`
-* `welcome to nginx.png`

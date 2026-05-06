@@ -30,7 +30,7 @@ The app itself is a simple Node.js build / service that will respond with "Hello
 
 ```
 # Git Clone the repo
-git clone [https://github.com/harryc295/COM5408-cloud-project.git](https://github.com/harryc295/COM5408-cloud-project.git)
+git clone https://github.com/harryc295/COM5408-cloud-project.git
 cd COM5408-cloud-project
 
 # Start the build
@@ -97,11 +97,11 @@ kubectl get secret -n monitoring monitoring-grafana -o jsonpath="{.data.admin-pa
 kubectl port-forward -n openfaas svc/gateway 8080:8080
 
 # Log in
-faas-cli login --gateway [http://127.0.0.1:8080](http://127.0.0.1:8080) --password <YOUR_PASSWORD_HERE>
+faas-cli login --gateway http://127.0.0.1:8080 --password <YOUR_PASSWORD_HERE>
 
 # Deploy and Invoke
-faas-cli store deploy figlet --gateway [http://127.0.0.1:8080](http://127.0.0.1:8080)
-echo "Hello from OpenFaaS" | faas-cli invoke figlet --gateway [http://127.0.0.1:8080](http://127.0.0.1:8080)
+faas-cli store deploy figlet --gateway http://127.0.0.1:8080
+echo "Hello from OpenFaaS" | faas-cli invoke figlet --gateway http://127.0.0.1:8080
 ```
 
 ---
